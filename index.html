@@ -1,0 +1,1258 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>우리 교회 구역별 청소 안내</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Pretendard & Noto Sans KR 웹폰트 -->
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Pretendard', '"Noto Sans KR"', 'sans-serif'],
+          },
+          colors: {
+            ivory: '#F9F7F2',
+            forest: {
+              50: '#EDF5F1',
+              100: '#D3E7DC',
+              600: '#245E48',
+              700: '#1E4D3B',
+              800: '#15392B',
+            },
+            navy: {
+              50: '#EEF3F8',
+              100: '#D5E1EE',
+              600: '#274B7A',
+              700: '#1E3A5F',
+            },
+            warm: {
+              50: '#FEF9EE',
+              100: '#FDF1D6',
+              200: '#F9DFAA',
+              700: '#9A5B13',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    html {
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      background-color: #F9F7F2;
+      color: #1F2937;
+    }
+    .step-item {
+      transition: all 0.2s ease;
+    }
+    .step-checked {
+      background-color: #EDF5F1;
+      border-color: #D3E7DC;
+    }
+    .step-checked .step-text {
+      text-decoration: line-through;
+      color: #6B7280;
+    }
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translate(-50%, 16px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-show {
+      animation: slideUpFade 0.25s ease-out forwards;
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .celebrate-pop {
+      animation: popIn 0.3s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- =====================================================================
+       상단 헤더 (메인 화면)
+  ===================================================================== -->
+  <header id="main-header" class="sticky top-0 z-30 bg-ivory/95 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-lg mx-auto px-4 pt-4 pb-3.5">
+      <!-- 타이틀 & 분기 배지 -->
+      <div class="flex items-start justify-between gap-2 mb-2.5">
+        <div class="flex items-center gap-2.5">
+          <div class="w-11 h-11 rounded-2xl bg-forest-700 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18m-4-14h8M5 21h14a1 1 0 001-1v-7.5a1 1 0 00-.447-.832l-7-4.667a1 1 0 00-1.106 0l-7 4.667A1 1 0 004 12.5V20a1 1 0 001 1z"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-xl font-extrabold text-stone-900 tracking-tight leading-tight">우리 교회 구역별 청소 안내</h1>
+            <p class="text-xs text-stone-500 mt-0.5">우리 구역을 누르면 청소 방법과 창고가 바로 나와요</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 상태 배지 줄: 현재 분기 + 실시간 시트 연동 상태 -->
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span id="quarter-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-forest-50 text-forest-700 border border-forest-100">
+          📅 2026년 4분기 (10~12월)
+        </span>
+        <button
+          id="sync-status-pill"
+          type="button"
+          title="시트 연동 상태 확인 및 설정"
+          class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-stone-100 text-stone-600 border border-stone-200 hover:bg-stone-200/70 transition"
+        >
+          <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-stone-400"></span>
+          <span id="sync-status-text">기본 데이터 사용 중</span>
+        </button>
+      </div>
+
+      <!-- 즉시 검색창 -->
+      <div class="relative">
+        <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-stone-400">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 105.25 5.25a7.5 7.5 0 0011.4 11.4z"/>
+          </svg>
+        </span>
+        <input
+          id="search-input"
+          type="text"
+          inputmode="search"
+          placeholder="구역 번호(예: 23) 또는 장소(예: 식당, 본당) 검색"
+          class="w-full pl-11 pr-10 py-3.5 bg-white border border-stone-200 rounded-2xl text-base text-stone-800 placeholder-stone-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-forest-600 focus:border-forest-600 transition"
+        />
+        <button
+          id="search-clear-btn"
+          type="button"
+          aria-label="검색어 지우기"
+          class="hidden absolute inset-y-0 right-0 pr-3.5 flex items-center text-stone-400 hover:text-stone-600"
+        >
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       메인 컨텐츠 영역: 5개 교구별 구역 선택 그리드
+  ===================================================================== -->
+  <main id="home-view" class="flex-1 max-w-lg w-full mx-auto px-4 py-5 pb-12">
+    <!-- 교구별 구역 목록 컨테이너 -->
+    <div id="parish-container" class="space-y-6"></div>
+
+    <!-- 검색 결과 없음 안내 -->
+    <div id="empty-search" class="hidden text-center py-14 px-4">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-full bg-stone-100 flex items-center justify-center text-stone-400">
+        <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 10a7 7 0 11-14 0 7 7 0 0114 0z"/>
+        </svg>
+      </div>
+      <p class="text-base font-bold text-stone-700">일치하는 구역이나 장소가 없습니다</p>
+      <p class="text-sm text-stone-500 mt-1">구역 번호(11~54)나 장소 이름(예: 본당, 식당)으로 검색해 보세요.</p>
+    </div>
+
+    <!-- 하단 시트 연동 / 관리 버튼 -->
+    <div class="mt-10 pt-6 border-t border-stone-200/80 text-center">
+      <button
+        id="open-admin-btn"
+        type="button"
+        class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl text-sm font-bold text-navy-700 bg-white border border-navy-100 shadow-sm hover:bg-navy-50 active:scale-95 transition"
+      >
+        <span>⚙️</span>
+        <span>시트 연동 / 관리</span>
+      </button>
+      <p class="text-xs text-stone-400 mt-3">아름다운 성전을 함께 가꾸어 주셔서 감사합니다.</p>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       상세 안내 화면: 선택한 구역의 청소 상세 정보
+  ===================================================================== -->
+  <section id="detail-view" class="hidden flex-1 max-w-lg w-full mx-auto pb-12">
+    <!-- 상세 상단 네비게이션 -->
+    <div class="sticky top-0 z-30 bg-ivory/95 backdrop-blur-md border-b border-stone-200/80 px-4 py-3 flex items-center justify-between">
+      <button
+        id="back-btn"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-3 py-2 -ml-2 rounded-xl text-stone-800 font-bold text-base hover:bg-stone-200/60 active:scale-95 transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+        </svg>
+        <span>구역 목록</span>
+      </button>
+      <span id="detail-quarter-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-forest-50 text-forest-700 border border-forest-100"></span>
+    </div>
+
+    <div class="px-4 pt-5 space-y-5">
+      <!-- 1. 구역 번호, 장소명, 층수/위치 카드 -->
+      <div class="bg-forest-700 text-white rounded-3xl p-5 shadow-md relative overflow-hidden">
+        <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 pointer-events-none"></div>
+        <div class="flex items-center gap-2 mb-2">
+          <span id="detail-district-badge" class="px-3.5 py-1 rounded-full bg-white/20 text-white text-sm font-extrabold backdrop-blur-sm">
+            23구역
+          </span>
+          <span id="detail-parish-badge" class="text-xs text-forest-100 font-semibold">
+            2교구
+          </span>
+        </div>
+        <h2 id="detail-zone-name" class="text-2xl font-extrabold tracking-tight leading-snug mb-3">
+          식당 홀
+        </h2>
+        <div class="inline-flex items-center gap-1.5 bg-white/15 px-3.5 py-2 rounded-xl text-sm text-forest-50 font-medium">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span id="detail-location">교육관 지하 1층</span>
+        </div>
+      </div>
+
+      <!-- 2. 창고 위치 강조 카드 -->
+      <div class="bg-navy-50 rounded-3xl p-5 border border-navy-100 shadow-sm">
+        <div class="flex items-start gap-3.5">
+          <div class="w-11 h-11 rounded-2xl bg-navy-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+            </svg>
+          </div>
+          <div class="flex-1">
+            <span class="inline-block text-xs font-extrabold text-navy-700 bg-white px-2.5 py-0.5 rounded-lg border border-navy-100 mb-1.5">
+              🧰 청소 물품 창고 위치
+            </span>
+            <p id="detail-storage" class="text-base font-bold text-stone-900 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 필요 물품 및 수량 카드 -->
+      <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-sm">
+        <div class="flex items-center gap-2 mb-3.5">
+          <span class="w-8 h-8 rounded-xl bg-navy-50 text-navy-700 flex items-center justify-center text-lg">📦</span>
+          <h3 class="text-lg font-extrabold text-stone-900">필요한 물품 및 수량</h3>
+        </div>
+        <div id="detail-supplies" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- 4. 청소 방법 (인터랙티브 체크리스트 + 진행률 바) -->
+      <div class="bg-white rounded-3xl p-5 border border-stone-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-forest-50 text-forest-700 flex items-center justify-center text-lg">✨</span>
+            <h3 class="text-lg font-extrabold text-stone-900">어떻게 청소하나요?</h3>
+          </div>
+          <span id="checklist-progress-text" class="text-sm font-extrabold text-forest-700 bg-forest-50 px-3 py-1 rounded-xl">
+            0/0 완료
+          </span>
+        </div>
+
+        <!-- 진행률 바 -->
+        <div class="w-full h-3 bg-stone-100 rounded-full overflow-hidden mb-3">
+          <div id="checklist-progress-bar" class="h-full bg-forest-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- 100% 완료 축하 배너 -->
+        <div id="celebration-banner" class="hidden celebrate-pop mb-4 p-3.5 rounded-2xl bg-forest-700 text-white text-center shadow-sm">
+          <p class="text-base font-extrabold">🎉 모든 청소를 완료했습니다!</p>
+          <p class="text-xs text-forest-100 mt-0.5">귀한 섬김에 진심으로 감사드립니다. 물품은 제자리에 정리해 주세요!</p>
+        </div>
+
+        <p class="text-xs text-stone-500 mb-3">완료한 순서를 터치하면 체크 표시됩니다.</p>
+
+        <!-- 체크리스트 아이템 컨테이너 -->
+        <div id="detail-steps" class="space-y-2.5"></div>
+      </div>
+
+      <!-- 5. 청소 전문가 꿀팁 박스 -->
+      <div class="bg-warm-50 border border-warm-200 rounded-3xl p-4.5 p-5 flex items-start gap-3">
+        <span class="text-2xl shrink-0 leading-none mt-0.5">💡</span>
+        <div>
+          <p class="text-xs font-extrabold text-warm-700 mb-1">청소 전문가 꿀팁</p>
+          <p id="detail-tip" class="text-[15px] text-stone-800 font-medium leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- 6. 카카오톡 공유용 텍스트 복사 버튼 -->
+      <div class="pt-1">
+        <button
+          id="copy-kakao-btn"
+          type="button"
+          class="w-full py-4 px-5 rounded-2xl bg-[#FEE500] hover:bg-[#F5DC00] active:scale-[0.98] text-[#191919] font-extrabold text-base shadow-sm flex items-center justify-center gap-2.5 transition"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 3C6.477 3 2 6.463 2 10.733c0 2.755 1.835 5.174 4.594 6.551-.202.756-.733 2.741-.839 3.167-.131.529.194.522.408.38.168-.111 2.675-1.816 3.76-2.553.671.098 1.364.15 2.077.15 5.523 0 10-3.463 10-7.733S17.523 3 12 3z"/>
+          </svg>
+          <span>카카오톡 공유용 텍스트 복사하기</span>
+        </button>
+        <p class="text-center text-xs text-stone-500 mt-2">복사 후 구역 단톡방에 바로 붙여넣기 하세요!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       관리자 모달: 구글 시트 연동 / 관리
+  ===================================================================== -->
+  <div id="admin-modal" class="hidden fixed inset-0 z-50 bg-stone-900/50 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg max-h-[92vh] rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- 모달 헤더 -->
+      <div class="px-5 py-4 border-b border-stone-200 flex items-center justify-between bg-ivory">
+        <div>
+          <h2 class="text-lg font-extrabold text-stone-900">⚙️ 구글 시트 연동 / 관리</h2>
+          <p class="text-xs text-stone-500 mt-0.5">구글 스프레드시트만 수정하면 웹에 자동 반영됩니다</p>
+        </div>
+        <button id="close-admin-btn" type="button" class="p-2 rounded-xl text-stone-500 hover:bg-stone-200/70">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 모달 본문 -->
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- 1. 실시간 시트 URL 테스트 & 적용 -->
+        <div class="p-4 rounded-2xl bg-navy-50 border border-navy-100 space-y-3">
+          <div class="flex items-center justify-between">
+            <label for="sheet-url-input" class="text-sm font-extrabold text-navy-700">1. 구글 시트 CSV 주소 테스트 / 연동</label>
+            <button id="reset-url-btn" type="button" class="text-xs text-stone-500 underline hover:text-stone-800">
+              초기화
+            </button>
+          </div>
+          <input
+            id="sheet-url-input"
+            type="url"
+            placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-navy-100 text-sm text-stone-800 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-navy-600"
+          />
+          <div class="flex gap-2">
+            <button
+              id="apply-url-btn"
+              type="button"
+              class="flex-1 py-2.5 px-3 rounded-xl bg-navy-700 hover:bg-navy-600 text-white text-sm font-bold shadow-sm active:scale-95 transition"
+            >
+              연동 테스트 및 저장
+            </button>
+            <button
+              id="refresh-sheet-btn"
+              type="button"
+              class="py-2.5 px-3.5 rounded-xl bg-white hover:bg-stone-50 text-navy-700 border border-navy-100 text-sm font-bold shadow-sm active:scale-95 transition flex items-center gap-1"
+            >
+              <span>🔄</span>
+              <span>시트 새로고침</span>
+            </button>
+          </div>
+          <p class="text-[11px] text-navy-700/80 leading-relaxed">
+            * 여기서 저장하면 현재 기기에서 즉시 테스트할 수 있습니다. 모든 성도에게 영구 적용하려면 HTML 파일 상단의 <code class="bg-white px-1 py-0.5 rounded font-mono">SHEET_CSV_URL</code>에 주소를 붙여넣어 주세요.
+          </p>
+        </div>
+
+        <!-- 2. 구글 시트용 템플릿 다운로드 -->
+        <div class="p-4 rounded-2xl bg-forest-50 border border-forest-100 space-y-2.5">
+          <p class="text-sm font-extrabold text-forest-800">2. 구글 시트용 템플릿(CSV) 다운로드</p>
+          <p class="text-xs text-forest-700/85 leading-relaxed">
+            현재 등록된 20개 구역 데이터를 한글 깨짐 없는 CSV 파일로 내려받습니다. 구글 시트에서 <strong>[파일 → 가져오기]</strong>로 불러오면 바로 시작할 수 있습니다.
+          </p>
+          <button
+            id="download-csv-btn"
+            type="button"
+            class="w-full py-3 px-4 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-bold shadow-sm active:scale-95 transition flex items-center justify-center gap-2"
+          >
+            <span>📥</span>
+            <span>구글 시트용 템플릿(CSV) 다운로드</span>
+          </button>
+        </div>
+
+        <!-- 3. 초간단 연동 가이드 -->
+        <div class="p-4 rounded-2xl bg-ivory border border-stone-200/80 space-y-2">
+          <p class="text-sm font-extrabold text-stone-800">3. 구글 스프레드시트 연동 방법 (1분 완성)</p>
+          <ol class="text-xs text-stone-600 space-y-1.5 list-decimal list-inside leading-relaxed">
+            <li>위 버튼으로 <strong>템플릿 CSV</strong>를 다운로드합니다.</li>
+            <li>구글 스프레드시트에서 새 문서를 열고 <strong>[파일 → 가져오기 → 업로드]</strong>로 CSV를 불러옵니다.</li>
+            <li>상단 메뉴에서 <strong>[파일 → 공유 → 웹에 게시]</strong>를 클릭합니다.</li>
+            <li>형식을 <strong>쉼표로 구분된 값(.csv)</strong>으로 선택한 뒤 <strong>[게시]</strong>를 누르고 링크를 복사합니다.</li>
+            <li>복사한 링크를 위 입력창에서 테스트하거나, 이 HTML 파일의 <code class="bg-stone-200/70 px-1 rounded">SHEET_CSV_URL</code>에 붙여넣으면 완료!</li>
+          </ol>
+          <p class="text-[11px] text-stone-500 pt-1">
+            💡 <strong>작성 팁:</strong> '필요물품'과 '청소방법' 칸은 항목을 <code class="bg-stone-200/70 px-1 rounded">/</code> 또는 <code class="bg-stone-200/70 px-1 rounded">|</code> 또는 줄바꿈(Alt+Enter)으로 구분해 적으면 자동으로 예쁘게 나뉩니다.
+          </p>
+        </div>
+      </div>
+
+      <!-- 모달 하단 닫기 버튼 -->
+      <div class="p-4 border-t border-stone-200 bg-ivory">
+        <button
+          id="close-admin-footer-btn"
+          type="button"
+          class="w-full py-3 rounded-xl bg-stone-800 hover:bg-stone-900 text-white text-sm font-bold active:scale-95 transition"
+        >
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       토스트 알림 (alert 대체)
+  ===================================================================== -->
+  <div
+    id="toast"
+    class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-stone-900/95 text-white text-sm font-semibold shadow-lg whitespace-nowrap"
+  >
+    알림 메시지
+  </div>
+
+  <!-- =====================================================================
+       핵심 설정 및 애플리케이션 로직
+  ===================================================================== -->
+  <script>
+    /**
+     * =========================================================================
+     * ★ [관리자 설정] 구글 스프레드시트 '웹에 게시(CSV)' 주소 ★
+     * 아래 큰따옴표 안에 구글 시트 CSV 링크를 붙여넣으면 모든 성도에게 즉시 적용됩니다.
+     * 비워두면 아래의 기본 20개 구역 데이터로 자동 동작합니다.
+     * =========================================================================
+     */
+    const SHEET_CSV_URL = ""; // 여기에 구글 스프레드시트 '웹에 게시(CSV)' 주소를 붙여넣으세요.
+
+    /**
+     * 현재 분기 표시 텍스트 (원하는 대로 수정 가능)
+     */
+    const CURRENT_QUARTER = "2026년 4분기 (10~12월)";
+
+    /**
+     * 교구 그룹 순서 정의 (1교구 ~ 5교구)
+     */
+    const PARISH_ORDER = ["1교구", "2교구", "3교구", "4교구", "5교구"];
+
+    /**
+     * =========================================================================
+     * 기본 내장 데이터 (20개 구역: 11~14, 21~24, 31~34, 41~44, 51~54)
+     * 시트 연동 전이나 네트워크 오류 시 자동으로 이 데이터가 표시됩니다.
+     * =========================================================================
+     */
+    const DEFAULT_DATA = [
+      {
+        district: "11", parish: "1교구", zoneName: "본당 1층 좌측", location: "본관 2층 대예배실 좌측",
+        storage: "본당 뒤편 좌측 청소함 (후문 왼쪽 기둥 옆)",
+        supplies: ["무선 청소기 2대", "극세사 마른 걸레 4장", "원목 클리너 1통", "쓰레기봉투(20L) 2장"],
+        steps: [
+          "장 의자 꽂이함에 남은 주보, 휴지, 생수병을 먼저 수거합니다.",
+          "성경책과 찬송가를 가지런히 정렬하고 분실물은 안내데스크에 전달합니다.",
+          "극세사 마른 걸레로 장 의자 등받이와 앉는 면의 먼지를 닦아냅니다.",
+          "무선 청소기로 의자 아래와 통로 카펫의 먼지를 꼼꼼히 흡입합니다."
+        ],
+        tip: "원목 장 의자는 물기가 많으면 변색되므로, 반드시 물기를 꼭 짠 걸레나 마른 극세사 걸레를 사용해 주세요."
+      },
+      {
+        district: "12", parish: "1교구", zoneName: "본당 1층 우측", location: "본관 2층 대예배실 우측",
+        storage: "본당 뒤편 우측 청소함 (방송실 옆 수납장)",
+        supplies: ["무선 청소기 2대", "극세사 마른 걸레 4장", "먼지털이개 2개", "쓰레기봉투(20L) 2장"],
+        steps: [
+          "우측 장 의자 주머니와 바닥에 떨어진 주보·쓰레기를 모두 수거합니다.",
+          "창틀과 난방기 위 먼지를 먼지털이개로 가볍게 털어냅니다.",
+          "의자 윗부분과 팔걸이를 극세사 걸레로 닦아 광택을 유지합니다.",
+          "청소기로 의자 밑 구석과 중앙 통로까지 깨끗하게 마무리합니다."
+        ],
+        tip: "청소는 항상 '위(창틀) → 아래(의자) → 바닥' 순서로 해야 먼지가 다시 앉지 않습니다."
+      },
+      {
+        district: "13", parish: "1교구", zoneName: "본당 강대상·2층", location: "본관 2층 강단 및 3층 발코니석",
+        storage: "강단 우측 성가대 준비실 창고",
+        supplies: ["무선 청소기 2대", "아크릴 전용 천 2장", "정전기 밀대 2세트", "마이크 소독 티슈 1통"],
+        steps: [
+          "강대상과 아크릴 보면대는 흠집이 나지 않게 부드러운 마른 천으로 닦습니다.",
+          "피아노와 반주석 주변은 악보가 섞이지 않게 주의하며 정전기 밀대로 닦습니다.",
+          "강단 계단 카펫과 성가대석 바닥을 청소기로 꼼꼼히 흡입합니다.",
+          "본당 2층(발코니석) 난간 먼지를 닦고 의자 아래 쓰레기를 수거합니다."
+        ],
+        tip: "강대상 마이크나 음향 기기 선은 건드리지 않도록 주의하시고, 물걸레 대신 마른 천을 사용해 주세요."
+      },
+      {
+        district: "14", parish: "1교구", zoneName: "1층 로비·현관", location: "본관 1층 주출입구 및 안내데스크",
+        storage: "1층 계단 밑 청소창고 (현관 우측 흰색 문)",
+        supplies: ["유리 세정제 2통", "대형 밀대(마포) 2개", "빗자루·쓰레받기 2세트", "극세사 걸레 3장"],
+        steps: [
+          "현관 출입문 유리(양면)의 손자국을 유리 세정제와 마른 천으로 닦아냅니다.",
+          "현관 발판(매트)의 흙과 모래를 밖에서 털어내고 바닥을 쓸어줍니다.",
+          "안내데스크와 주보 거치대, 소파 주변의 먼지를 닦고 정돈합니다.",
+          "로비 대리석 바닥을 물기를 꼭 짠 대형 밀대로 닦아 마무리합니다."
+        ],
+        tip: "대리석 바닥은 물기가 많으면 어르신들이 미끄러질 수 있으니, 밀대를 꼭 짜서 닦아주세요."
+      },
+      {
+        district: "21", parish: "2교구", zoneName: "1층 남자 화장실", location: "본관 1층 로비 좌측 끝",
+        storage: "1층 화장실 앞 다용도실 (남녀 화장실 사이)",
+        supplies: ["고무장갑 3켤레", "화장실 세제·솔 2세트", "유리 세정제 1통", "물기 스퀴지 2개", "쓰레기봉투(50L) 2장"],
+        steps: [
+          "환풍기를 켜고 휴지통 쓰레기를 비운 뒤 새 봉투를 씌웁니다.",
+          "소변기와 양변기 내부에 세제를 뿌리고 솔로 꼼꼼히 문질러 물을 내립니다.",
+          "세면대 물때를 닦고, 거울은 유리 세정제로 물방울 자국 없이 닦습니다.",
+          "화장지, 핸드타월, 물비누 잔량을 확인하고 부족하면 보충합니다.",
+          "바닥 물청소 후 스퀴지로 배수구 방향으로 물기를 완전히 밀어냅니다."
+        ],
+        tip: "바닥 물기를 스퀴지로 말끔히 제거해야 냄새가 나지 않고 미끄럼 사고를 예방할 수 있습니다."
+      },
+      {
+        district: "22", parish: "2교구", zoneName: "1층 여자 화장실", location: "본관 1층 로비 우측 끝",
+        storage: "1층 화장실 앞 다용도실 (남녀 화장실 사이)",
+        supplies: ["고무장갑 3켤레", "화장실 세제·솔 2세트", "유리 세정제 2통", "물기 스퀴지 2개", "쓰레기봉투(50L) 2장"],
+        steps: [
+          "각 칸의 휴지통과 세면대 쓰레기통을 비우고 새 봉투로 교체합니다.",
+          "양변기 내부와 변기 시트를 세정 티슈와 솔로 깨끗이 닦습니다.",
+          "세면대 주변 머리카락을 제거하고 수전과 거울의 물때를 닦아냅니다.",
+          "각 칸 화장지와 핸드타월, 물비누를 넉넉히 채워 넣습니다.",
+          "바닥 물청소 후 스퀴지로 물기를 완전히 제거하고 방향제를 확인합니다."
+        ],
+        tip: "세면대 배수구 거름망의 머리카락만 잘 치워도 화장실이 훨씬 쾌적하고 배수가 잘 됩니다."
+      },
+      {
+        district: "23", parish: "2교구", zoneName: "식당 홀", location: "교육관 지하 1층 친교 식당",
+        storage: "식당 입구 우측 창고 (정수기 뒤편 철제 문)",
+        supplies: ["식탁 전용 행주 6장", "살균 스프레이 2통", "빗자루·쓰레받기 2세트", "대형 물걸레 밀대 2개", "쓰레기봉투(50L) 2장"],
+        steps: [
+          "식탁 위에 남은 휴지나 이물질을 치우고 살균 스프레이와 행주로 닦습니다.",
+          "의자를 한쪽으로 밀어 바닥 청소 공간을 확보합니다.",
+          "빗자루로 바닥의 음식물 부스러기를 먼저 깨끗이 쓸어 담습니다.",
+          "주방 세제를 소량 희석한 물걸레 밀대로 바닥 기름기를 닦아냅니다.",
+          "의자를 줄 맞춰 정돈하고 정수기 물받이를 비워 헹궈줍니다."
+        ],
+        tip: "식당 바닥은 기름기가 남기 쉬우므로 미지근한 물에 주방세제 2~3방울만 섞어 밀대질하면 뽀득뽀득해집니다."
+      },
+      {
+        district: "24", parish: "2교구", zoneName: "주방 및 배식대", location: "교육관 지하 1층 식당 안쪽",
+        storage: "주방 보조창고 (배식대 안쪽 냉장고 옆)",
+        supplies: ["고무장갑 4켤레", "기름때 세정제 2통", "수세미·행주 4세트", "배수구 솔 1개", "음식물 봉투 2장"],
+        steps: [
+          "배식대 상판과 유리 칸막이의 음식 얼룩을 세정제와 행주로 닦아냅니다.",
+          "조리대와 가스레인지 주변의 기름때를 기름때 전용 세정제로 제거합니다.",
+          "싱크대 거름망의 음식물 찌꺼기를 비우고 배수구 주변을 솔로 닦습니다.",
+          "주방 바닥의 물기와 기름기를 밀대로 닦고 배수로 덮개를 정리합니다.",
+          "행주와 수세미는 깨끗이 헹궈 건조대에 펼쳐 말려둡니다."
+        ],
+        tip: "싱크대 스테인리스는 닦은 후 마른 행주로 물기를 한 번 훔쳐주면 물때 없이 반짝입니다."
+      },
+      {
+        district: "31", parish: "3교구", zoneName: "2층 남/여 화장실", location: "본관 2층 본당 입구 옆",
+        storage: "2층 화장실 입구 청소장 (정수기 옆 붙박이장)",
+        supplies: ["고무장갑 4켤레", "화장실 세제·변기솔 2세트", "거울용 극세사 천 2장", "물기 스퀴지 2개", "쓰레기봉투(50L) 3장"],
+        steps: [
+          "남자·여자 화장실의 모든 쓰레기통을 비우고 새 봉투로 교체합니다.",
+          "세면대와 수전의 비누 찌꺼기를 닦아내고 거울의 물 얼룩을 제거합니다.",
+          "변기 내부를 솔로 세척하고 손잡이와 문고리를 소독 티슈로 닦습니다.",
+          "화장지, 페이퍼타월, 물비누 재고를 확인해 부족한 곳을 채웁니다.",
+          "바닥 물기를 스퀴지로 깔끔하게 정리하고 환풍기를 켜둡니다."
+        ],
+        tip: "거울은 물걸레로 닦으면 얼룩이 남으니, 마른 극세사 천에 세정제를 살짝 뿌려 닦아주세요."
+      },
+      {
+        district: "32", parish: "3교구", zoneName: "유아실·자모실", location: "본관 2층 본당 뒤편 좌측",
+        storage: "유아실 내부 붙박이장 (기저귀 교환대 옆 상단)",
+        supplies: ["무선 청소기 1대", "친환경 소독 티슈 2통", "전용 물걸레 밀대 1개", "쓰레기봉투(20L) 2장"],
+        steps: [
+          "기저귀 쓰레기통을 즉시 비우고 입구를 단단히 묶어 외부로 배출합니다.",
+          "장난감과 매트, 기저귀 교환대를 친환경 소독 티슈로 닦습니다.",
+          "수유 소파와 쿠션의 과자 부스러기를 청소기로 꼼꼼히 흡입합니다.",
+          "바닥 매트 틈새 먼지를 청소하고 깨끗한 물걸레로 바닥을 닦습니다.",
+          "장난감과 그림책을 바구니에 정리하고 창문을 열어 환기합니다."
+        ],
+        tip: "영유아가 사용하는 공간이므로 독한 화학 세제 대신 친환경 소독 티슈와 깨끗한 물걸레만 사용해 주세요."
+      },
+      {
+        district: "33", parish: "3교구", zoneName: "아동부실", location: "교육관 2층 201호",
+        storage: "교육관 2층 복도 청소함 (201호 문 오른쪽 캐비닛)",
+        supplies: ["무선 청소기 2대", "물걸레 밀대 2개", "화이트보드 걸레 1세트", "쓰레기봉투(20L) 2장"],
+        steps: [
+          "책상과 의자 밑에 떨어진 색종이, 연필심, 간식 봉지 등을 줍습니다.",
+          "어린이용 책상 상판의 낙서나 끈적임을 물티슈·걸레로 닦아냅니다.",
+          "화이트보드와 교구장 위 먼지를 정리하고 교재를 가지런히 꽂습니다.",
+          "청소기로 바닥 전체를 흡입한 뒤 물걸레 밀대로 닦고 의자를 정돈합니다."
+        ],
+        tip: "어린이 책상 모서리와 의자 등받이는 아이들 손이 자주 닿는 곳이니 한 번씩 닦아주면 위생적입니다."
+      },
+      {
+        district: "34", parish: "3교구", zoneName: "중고등부실", location: "교육관 3층 301호",
+        storage: "교육관 3층 계단 옆 창고 (엘리베이터 맞은편)",
+        supplies: ["무선 청소기 2대", "물걸레 밀대 2개", "극세사 걸레 3장", "쓰레기봉투(20L) 2장"],
+        steps: [
+          "의자와 테이블 주변의 음료 컵, 쓰레기를 수거하고 분리배출합니다.",
+          "찬양팀 악기(드럼, 건반 등) 주변은 악기를 건드리지 않도록 조심하며 청소합니다.",
+          "테이블 상판과 창틀의 먼지를 젖은 걸레로 닦아냅니다.",
+          "바닥을 청소기로 흡입한 뒤 물걸레로 닦고 의자를 줄 맞춰 정리합니다."
+        ],
+        tip: "청소년부실은 음료수 자국이 바닥에 남기 쉬우니, 끈적이는 부분은 물걸레로 한 번 더 닦아주세요."
+      },
+      {
+        district: "41", parish: "4교구", zoneName: "청년부실", location: "교육관 3층 302호",
+        storage: "교육관 3층 계단 옆 창고 (엘리베이터 맞은편)",
+        supplies: ["무선 청소기 1대", "물걸레 밀대 2개", "극세사 걸레 3장", "쓰레기봉투(20L) 2장"],
+        steps: [
+          "소그룹 테이블 위의 컵, 휴지, 메모지 등을 정리하고 쓰레기통을 비웁니다.",
+          "테이블 상판과 화이트보드, 정수기 주변을 깨끗이 닦습니다.",
+          "소파 틈새와 바닥 구석을 무선 청소기로 꼼꼼히 흡입합니다.",
+          "물걸레 밀대로 바닥을 닦고 창문을 열어 5분 이상 환기합니다."
+        ],
+        tip: "청소 시작할 때 창문을 먼저 열어두면 먼지가 밖으로 빠져나가 공기가 훨씬 상쾌해집니다."
+      },
+      {
+        district: "42", parish: "4교구", zoneName: "카페·친교실", location: "본관 1층 로비 안쪽",
+        storage: "카페 바(Bar) 안쪽 하부장 (싱크대 아래 왼쪽)",
+        supplies: ["테이블 행주 4장", "유리 세정제 1통", "무선 청소기 1대", "물걸레 밀대 2개", "쓰레기봉투(50L) 2장"],
+        steps: [
+          "테이블에 남은 컵과 냅킨을 정리하고 커피 자국을 행주로 깨끗이 닦습니다.",
+          "분리수거함(플라스틱, 종이컵, 일반쓰레기)을 비우고 새 봉투로 교체합니다.",
+          "카페 유리창과 진열장 손자국을 유리 세정제로 닦아냅니다.",
+          "바닥을 청소기로 흡입한 뒤 물걸레로 닦고 의자를 정돈합니다."
+        ],
+        tip: "테이블을 닦을 때는 원형으로 문지르지 말고 한 방향으로 쓸어내듯 닦아야 자국이 남지 않습니다."
+      },
+      {
+        district: "43", parish: "4교구", zoneName: "소예배실", location: "본관 1층 우측 안쪽",
+        storage: "소예배실 뒤편 창고 (후문 오른쪽 작은 문)",
+        supplies: ["무선 청소기 2대", "극세사 마른 걸레 3장", "정전기 밀대 1개", "쓰레기봉투(20L) 1장"],
+        steps: [
+          "의자에 놓인 주보와 성경책을 정돈하고 떨어진 쓰레기를 수거합니다.",
+          "강대상과 피아노, 방송 데스크 위의 먼지를 마른 극세사 걸레로 닦습니다.",
+          "의자 아래와 통로 바닥을 무선 청소기로 꼼꼼하게 흡입합니다.",
+          "출입문 손잡이와 유리창을 닦고 의자 줄을 바르게 맞춥니다."
+        ],
+        tip: "새벽기도와 수요예배가 자주 열리는 공간이니 출입문 유리 손자국을 닦아주면 아주 깔끔해 보입니다."
+      },
+      {
+        district: "44", parish: "4교구", zoneName: "중앙 계단", location: "본관 지하 1층 ~ 3층 중앙 계단",
+        storage: "1층 계단 밑 청소창고 (현관 우측 흰색 문)",
+        supplies: ["빗자루·쓰레받기 2세트", "계단용 물걸레 밀대 2개", "난간용 걸레 2장", "쓰레기봉투(20L) 1장"],
+        steps: [
+          "반드시 가장 위층(3층)부터 아래층(지하 1층)으로 내려오며 청소합니다.",
+          "계단 난간 손잡이와 창틀 먼지를 젖은 걸레로 닦아냅니다.",
+          "빗자루로 계단 모서리 먼지와 머리카락을 한 층씩 쓸어 담습니다.",
+          "물기를 꼭 짠 밀대로 계단 발판과 층간 참을 닦아 마무리합니다."
+        ],
+        tip: "계단은 물기가 남으면 매우 미끄럽습니다. 걸레를 꼭 짜서 닦고, 내려오며 청소해야 발자국이 안 남습니다."
+      },
+      {
+        district: "51", parish: "5교구", zoneName: "비상 계단", location: "교육관 지하 1층 ~ 3층 측면 계단",
+        storage: "교육관 1층 계단 아래 창고 (후문 비상구 옆)",
+        supplies: ["빗자루·쓰레받기 2세트", "물걸레 밀대 2개", "극세사 걸레 2장", "쓰레기봉투(20L) 1장"],
+        steps: [
+          "비상 계단에 방치된 빈 박스나 적치물이 있는지 확인하고 치워줍니다.",
+          "3층부터 지하 1층까지 내려오며 계단 모서리 먼지를 빗자루로 쓸어냅니다.",
+          "난간과 방화문 손잡이, 소화기 위 먼지를 젖은 걸레로 닦아냅니다.",
+          "물걸레 밀대로 바닥을 닦고 비상구 문이 잘 닫히는지 확인합니다."
+        ],
+        tip: "비상 계단은 안전 통로이므로 청소 후 도구나 물건이 계단에 남아있지 않도록 꼭 확인해 주세요."
+      },
+      {
+        district: "52", parish: "5교구", zoneName: "승강기·복도", location: "본관 1~3층 복도 및 엘리베이터",
+        storage: "1층 계단 밑 청소창고 (현관 우측 흰색 문)",
+        supplies: ["스테인리스 세정제 1통", "극세사 걸레 3장", "대형 물걸레 밀대 2개", "문틈용 미니 빗자루 1개"],
+        steps: [
+          "엘리베이터 내부 거울과 스테인리스 벽면 손자국을 전용 세정제로 닦습니다.",
+          "층수 버튼 패널은 소독 티슈로 닦고, 문 홈(레일)의 먼지를 미니 빗자루로 뺍니다.",
+          "엘리베이터 바닥과 각 층 승강기 앞 복도 바닥을 밀대로 깨끗이 닦습니다.",
+          "복도 벽면 게시판 유리와 액자 위 먼지를 마른 걸레로 닦아냅니다."
+        ],
+        tip: "엘리베이터 버튼에 세정제를 직접 뿌리면 고장 날 수 있으니, 반드시 걸레에 묻혀서 닦아주세요."
+      },
+      {
+        district: "53", parish: "5교구", zoneName: "주차장·화단", location: "교회 앞마당, 주차장, 화단 주변",
+        storage: "외부 주차장 옆 관리 창고 (경비실 뒤편)",
+        supplies: ["대형 마당 빗자루 3개", "쓰레기 집게 4개", "면장갑 4켤레", "대형 종량제 봉투(75L) 2장"],
+        steps: [
+          "집게를 이용해 화단 안쪽과 주차장 구석의 담배꽁초, 비닐, 낙엽을 줍습니다.",
+          "교회 입구 보도블록과 주차장 배수로 위의 낙엽·모래를 마당 빗자루로 씁니다.",
+          "외부 쓰레기 분리수거장 주변에 떨어진 쓰레기를 정리합니다.",
+          "주차 금지 라바콘과 안내 표지판을 제자리에 바르게 정렬합니다."
+        ],
+        tip: "외부 청소 시 차량 이동에 유의하시고, 배수로 입구의 낙엽을 치워두면 비가 올 때 물이 고이지 않습니다."
+      },
+      {
+        district: "54", parish: "5교구", zoneName: "지하 다목적실", location: "본관 지하 1층 체육관/다목적홀",
+        storage: "다목적실 무대 옆 장비실 (전면 좌측 회색 문)",
+        supplies: ["대형 정전기 밀대 2개", "무선 청소기 2대", "물걸레 밀대 2개", "쓰레기봉투(50L) 2장"],
+        steps: [
+          "접이식 의자와 탁구대·운동 기구들을 벽면으로 가지런히 정돈합니다.",
+          "바닥의 큰 쓰레기와 물병을 수거하고 쓰레기통을 비웁니다.",
+          "대형 정전기 밀대나 청소기로 넓은 바닥의 먼지와 머리카락을 먼저 제거합니다.",
+          "물기를 꼭 짠 밀대로 바닥을 닦고 제습기 물통이 차 있으면 비워줍니다."
+        ],
+        tip: "지하 공간은 습기가 차기 쉬우므로 청소 후 환풍기나 제습기를 가동해 두면 곰팡이 냄새를 막을 수 있습니다."
+      }
+    ];
+
+    // =========================================================================
+    // 애플리케이션 상태 및 DOM 참조
+    // =========================================================================
+    const LOCAL_URL_KEY = "church_cleaning_sheet_csv_url_v2";
+    let cleaningData = [...DEFAULT_DATA];
+    let selectedDistrict = null;
+    let checkedStepsMap = {}; // { "23": [true, false, ...] }
+
+    const mainHeader = document.getElementById("main-header");
+    const homeView = document.getElementById("home-view");
+    const detailView = document.getElementById("detail-view");
+    const quarterBadge = document.getElementById("quarter-badge");
+    const detailQuarterBadge = document.getElementById("detail-quarter-badge");
+    const syncStatusPill = document.getElementById("sync-status-pill");
+    const syncStatusDot = document.getElementById("sync-status-dot");
+    const syncStatusText = document.getElementById("sync-status-text");
+    const searchInput = document.getElementById("search-input");
+    const searchClearBtn = document.getElementById("search-clear-btn");
+    const parishContainer = document.getElementById("parish-container");
+    const emptySearch = document.getElementById("empty-search");
+
+    // 상세 뷰 DOM
+    const backBtn = document.getElementById("back-btn");
+    const detailDistrictBadge = document.getElementById("detail-district-badge");
+    const detailParishBadge = document.getElementById("detail-parish-badge");
+    const detailZoneName = document.getElementById("detail-zone-name");
+    const detailLocation = document.getElementById("detail-location");
+    const detailStorage = document.getElementById("detail-storage");
+    const detailSupplies = document.getElementById("detail-supplies");
+    const detailSteps = document.getElementById("detail-steps");
+    const detailTip = document.getElementById("detail-tip");
+    const checklistProgressText = document.getElementById("checklist-progress-text");
+    const checklistProgressBar = document.getElementById("checklist-progress-bar");
+    const celebrationBanner = document.getElementById("celebration-banner");
+    const copyKakaoBtn = document.getElementById("copy-kakao-btn");
+
+    // 관리자 모달 DOM
+    const adminModal = document.getElementById("admin-modal");
+    const openAdminBtn = document.getElementById("open-admin-btn");
+    const closeAdminBtn = document.getElementById("close-admin-btn");
+    const closeAdminFooterBtn = document.getElementById("close-admin-footer-btn");
+    const sheetUrlInput = document.getElementById("sheet-url-input");
+    const applyUrlBtn = document.getElementById("apply-url-btn");
+    const refreshSheetBtn = document.getElementById("refresh-sheet-btn");
+    const resetUrlBtn = document.getElementById("reset-url-btn");
+    const downloadCsvBtn = document.getElementById("download-csv-btn");
+    const toastEl = document.getElementById("toast");
+
+    // =========================================================================
+    // 유틸리티: 토스트, 클립보드, RFC-4180 CSV 파서
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.remove("hidden", "toast-show");
+      void toastEl.offsetWidth;
+      toastEl.classList.add("toast-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toastEl.classList.add("hidden");
+      }, 2500);
+    }
+
+    function copyToClipboard(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.top = "-9999px";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      let ok = false;
+      try {
+        ok = document.execCommand("copy");
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(textarea);
+      return ok;
+    }
+
+    /**
+     * RFC-4180 표준 준수 CSV 파서
+     * - 따옴표(")로 감싸진 필드, 셀 내부 쉼표(,), 셀 내부 줄바꿈(\n), 이스케이프 따옴표("") 완벽 지원
+     */
+    function parseCSV(csvText) {
+      const text = csvText.replace(/^\uFEFF/, ""); // UTF-8 BOM 제거
+      const rows = [];
+      let currentRow = [];
+      let currentField = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < text.length; i++) {
+        const ch = text[i];
+        const next = text[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            currentField += '"';
+            i++; // 이스케이프된 따옴표 건너뜀
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            currentField += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            currentRow.push(currentField.trim());
+            currentField = "";
+          } else if (ch === "\r" && next === "\n") {
+            currentRow.push(currentField.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentField = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            currentRow.push(currentField.trim());
+            rows.push(currentRow);
+            currentRow = [];
+            currentField = "";
+          } else {
+            currentField += ch;
+          }
+        }
+      }
+
+      // 마지막 필드/행 처리
+      if (currentField.length > 0 || currentRow.length > 0) {
+        currentRow.push(currentField.trim());
+        rows.push(currentRow);
+      }
+
+      return rows.filter(row => row.some(cell => cell !== ""));
+    }
+
+    /**
+     * '필요물품' 및 '청소방법' 셀 텍스트를 줄바꿈(\n), '/', '|' 기준으로 자동 분리
+     */
+    function splitCellItems(rawText) {
+      if (!rawText) return [];
+      return rawText
+        .split(/\r?\n|\s*\/\s*|\s*\|\s*/)
+        .map(item => item.trim())
+        .filter(item => item.length > 0);
+    }
+
+    /**
+     * 동기화 상태 배지 업데이트
+     */
+    function updateSyncBadge(mode, label) {
+      syncStatusText.textContent = label;
+      syncStatusPill.className =
+        "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition";
+
+      if (mode === "synced") {
+        syncStatusPill.classList.add("bg-forest-50", "text-forest-700", "border-forest-100");
+        syncStatusDot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
+      } else if (mode === "loading") {
+        syncStatusPill.classList.add("bg-navy-50", "text-navy-700", "border-navy-100");
+        syncStatusDot.className = "w-2 h-2 rounded-full bg-blue-500 animate-ping";
+      } else if (mode === "error") {
+        syncStatusPill.classList.add("bg-amber-50", "text-amber-800", "border-amber-200");
+        syncStatusDot.className = "w-2 h-2 rounded-full bg-amber-500";
+      } else {
+        syncStatusPill.classList.add("bg-stone-100", "text-stone-600", "border-stone-200");
+        syncStatusDot.className = "w-2 h-2 rounded-full bg-stone-400";
+      }
+    }
+
+    /**
+     * 현재 활성화된 시트 URL 반환 (로컬 테스트 URL 우선, 없으면 코드 상수 SHEET_CSV_URL)
+     */
+    function getActiveSheetUrl() {
+      try {
+        const saved = localStorage.getItem(LOCAL_URL_KEY);
+        if (saved && saved.trim()) return saved.trim();
+      } catch (e) {}
+      return (SHEET_CSV_URL || "").trim();
+    }
+
+    /**
+     * 구글 시트 CSV 데이터 불러오기 (실패 시 기본 데이터로 우아하게 폴백)
+     */
+    async function loadSheetData(url, showFeedback = false) {
+      if (!url) {
+        cleaningData = [...DEFAULT_DATA];
+        updateSyncBadge("default", "기본 데이터 사용 중");
+        renderParishGrid(searchInput.value);
+        if (showFeedback) showToast("기본 20개 구역 데이터를 표시합니다.");
+        return;
+      }
+
+      updateSyncBadge("loading", "시트 불러오는 중...");
+      try {
+        const separator = url.includes("?") ? "&" : "?";
+        const fetchUrl = `${url}${separator}_t=${Date.now()}`;
+        const response = await fetch(fetchUrl, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+        const csvText = await response.text();
+        const rows = parseCSV(csvText);
+        if (rows.length < 2) throw new Error("시트 데이터가 비어 있습니다.");
+
+        // 첫 번째 행이 헤더('구역' 포함)이면 건너뜀
+        const startIdx = rows[0][0] && rows[0][0].includes("구역") ? 1 : 0;
+        const parsedList = [];
+
+        for (let i = startIdx; i < rows.length; i++) {
+          const r = rows[i];
+          const district = (r[0] || "").replace(/[^0-9]/g, "") || (r[0] || "").trim();
+          if (!district) continue;
+
+          parsedList.push({
+            district,
+            parish: (r[1] || `${district.charAt(0)}교구`).trim(),
+            zoneName: (r[2] || "담당 장소 미정").trim(),
+            location: (r[3] || "위치 정보 없음").trim(),
+            storage: (r[4] || "창고 위치 미정").trim(),
+            supplies: splitCellItems(r[5]),
+            steps: splitCellItems(r[6]),
+            tip: (r[7] || "청소 후 도구는 제자리에 정리해 주세요.").trim()
+          });
+        }
+
+        if (parsedList.length === 0) throw new Error("유효한 구역 행이 없습니다.");
+
+        cleaningData = parsedList;
+        updateSyncBadge("synced", "시트 연동됨");
+        renderParishGrid(searchInput.value);
+        if (showFeedback) showToast(`✅ 구글 시트 연동 완료! (${parsedList.length}개 구역)`);
+      } catch (err) {
+        console.warn("구글 시트 연동 실패, 기본 데이터로 전환:", err);
+        cleaningData = [...DEFAULT_DATA];
+        updateSyncBadge("error", "기본 데이터 (연동 확인 필요)");
+        renderParishGrid(searchInput.value);
+        if (showFeedback) showToast("⚠️ 시트를 불러오지 못해 기본 데이터로 표시합니다.");
+      }
+    }
+
+    /**
+     * 현재 20개 구역 데이터를 UTF-8 BOM CSV 파일로 다운로드
+     */
+    function downloadTemplateCSV() {
+      const headers = ["구역", "교구", "장소명", "위치", "창고위치", "필요물품", "청소방법", "청소꿀팁"];
+      const escapeCell = (val) => {
+        const str = String(val ?? "");
+        if (/[",\r\n]/.test(str)) {
+          return `"${str.replace(/"/g, '""')}"`;
+        }
+        return str;
+      };
+
+      const lines = [headers.map(escapeCell).join(",")];
+      cleaningData.forEach(item => {
+        const row = [
+          item.district,
+          item.parish,
+          item.zoneName,
+          item.location,
+          item.storage,
+          item.supplies.join(" / "),
+          item.steps.join(" / "),
+          item.tip
+        ];
+        lines.push(row.map(escapeCell).join(","));
+      });
+
+      const csvContent = "\uFEFF" + lines.join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = blobUrl;
+      link.download = "우리교회_구역별_청소안내_템플릿.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(blobUrl);
+      showToast("📥 구글 시트용 템플릿(CSV)이 다운로드되었습니다!");
+    }
+
+    // =========================================================================
+    // 화면 렌더링 함수
+    // =========================================================================
+    function renderParishGrid(filterQuery = "") {
+      const q = filterQuery.trim().toLowerCase();
+      parishContainer.innerHTML = "";
+
+      // 검색 필터링
+      const filtered = cleaningData.filter(item => {
+        if (!q) return true;
+        return (
+          item.district.toLowerCase().includes(q) ||
+          `${item.district}구역`.toLowerCase().includes(q) ||
+          item.parish.toLowerCase().includes(q) ||
+          item.zoneName.toLowerCase().includes(q) ||
+          item.location.toLowerCase().includes(q)
+        );
+      });
+
+      if (filtered.length === 0) {
+        emptySearch.classList.remove("hidden");
+        return;
+      }
+      emptySearch.classList.add("hidden");
+
+      // 교구별 그룹화
+      const grouped = {};
+      filtered.forEach(item => {
+        const p = item.parish || "기타";
+        if (!grouped[p]) grouped[p] = [];
+        grouped[p].push(item);
+      });
+
+      const parishKeys = Object.keys(grouped).sort((a, b) => {
+        const idxA = PARISH_ORDER.indexOf(a);
+        const idxB = PARISH_ORDER.indexOf(b);
+        if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+        if (idxA !== -1) return -1;
+        if (idxB !== -1) return 1;
+        return a.localeCompare(b, "ko");
+      });
+
+      parishKeys.forEach(parishName => {
+        const items = grouped[parishName];
+        const section = document.createElement("section");
+        section.className = "space-y-2.5";
+
+        const header = document.createElement("div");
+        header.className = "flex items-center justify-between px-1";
+        header.innerHTML = `
+          <h2 class="text-base font-extrabold text-stone-800 flex items-center gap-2">
+            <span class="w-1.5 h-4 rounded-full bg-forest-700 inline-block"></span>
+            ${parishName}
+          </h2>
+          <span class="text-xs text-stone-400 font-medium">${items.length}개 구역</span>
+        `;
+        section.appendChild(header);
+
+        const grid = document.createElement("div");
+        grid.className = "grid grid-cols-4 gap-2.5";
+
+        items.forEach(item => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className =
+            "group flex flex-col items-center justify-center text-center bg-white hover:bg-forest-50 active:scale-95 border border-stone-200/90 hover:border-forest-600/40 rounded-2xl py-3.5 px-1.5 shadow-sm transition min-h-[86px]";
+          btn.innerHTML = `
+            <span class="text-xl font-extrabold text-forest-700 group-hover:text-forest-800 leading-none mb-1.5">${item.district}<span class="text-[11px] font-semibold text-stone-500 ml-0.5">구역</span></span>
+            <span class="text-[11px] font-semibold text-stone-600 leading-tight line-clamp-2 break-keep">${item.zoneName}</span>
+          `;
+          btn.addEventListener("click", () => openDetailView(item.district));
+          grid.appendChild(btn);
+        });
+
+        section.appendChild(grid);
+        parishContainer.appendChild(section);
+      });
+    }
+
+    function openDetailView(district) {
+      const item = cleaningData.find(d => d.district === district);
+      if (!item) return;
+      selectedDistrict = district;
+
+      if (!checkedStepsMap[district] || checkedStepsMap[district].length !== item.steps.length) {
+        checkedStepsMap[district] = item.steps.map(() => false);
+      }
+
+      detailDistrictBadge.textContent = `${item.district}구역`;
+      detailParishBadge.textContent = item.parish;
+      detailZoneName.textContent = item.zoneName;
+      detailLocation.textContent = item.location;
+      detailStorage.textContent = item.storage;
+      detailTip.textContent = item.tip;
+
+      // 필요 물품 렌더링
+      detailSupplies.innerHTML = "";
+      if (item.supplies.length === 0) {
+        detailSupplies.innerHTML = `<span class="text-sm text-stone-400">등록된 물품 정보가 없습니다.</span>`;
+      } else {
+        item.supplies.forEach(sup => {
+          const badge = document.createElement("span");
+          badge.className =
+            "inline-flex items-center px-3.5 py-2 rounded-xl bg-ivory border border-stone-200 text-sm font-semibold text-stone-800";
+          badge.textContent = sup;
+          detailSupplies.appendChild(badge);
+        });
+      }
+
+      renderChecklist(item);
+
+      mainHeader.classList.add("hidden");
+      homeView.classList.add("hidden");
+      detailView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function renderChecklist(item) {
+      detailSteps.innerHTML = "";
+      const states = checkedStepsMap[item.district] || [];
+      let completed = 0;
+
+      item.steps.forEach((stepText, idx) => {
+        const isChecked = !!states[idx];
+        if (isChecked) completed++;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `step-item w-full text-left flex items-start gap-3 p-3.5 rounded-2xl border ${
+          isChecked ? "step-checked" : "bg-ivory/70 border-stone-200/80 hover:bg-stone-100/70"
+        }`;
+        btn.innerHTML = `
+          <div class="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 mt-0.5 transition ${
+            isChecked ? "bg-forest-700 text-white" : "bg-white border-2 border-stone-300"
+          }">
+            ${
+              isChecked
+                ? `<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>`
+                : ""
+            }
+          </div>
+          <span class="step-text text-[15px] leading-relaxed font-medium text-stone-800 flex-1">${stepText}</span>
+        `;
+
+        btn.addEventListener("click", () => {
+          checkedStepsMap[item.district][idx] = !checkedStepsMap[item.district][idx];
+          renderChecklist(item);
+        });
+
+        detailSteps.appendChild(btn);
+      });
+
+      const total = item.steps.length;
+      const pct = total > 0 ? Math.round((completed / total) * 100) : 0;
+      checklistProgressText.textContent = `${completed}/${total} 완료`;
+      checklistProgressBar.style.width = `${pct}%`;
+
+      if (total > 0 && completed === total) {
+        celebrationBanner.classList.remove("hidden");
+        showToast("🎉 모든 청소를 완료했습니다! 수고하셨습니다!");
+      } else {
+        celebrationBanner.classList.add("hidden");
+      }
+    }
+
+    function closeDetailView() {
+      detailView.classList.add("hidden");
+      mainHeader.classList.remove("hidden");
+      homeView.classList.remove("hidden");
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    // =========================================================================
+    // 관리자 모달 제어
+    // =========================================================================
+    function openAdminModal() {
+      sheetUrlInput.value = getActiveSheetUrl();
+      adminModal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeAdminModal() {
+      adminModal.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    // =========================================================================
+    // 이벤트 리스너
+    // =========================================================================
+    searchInput.addEventListener("input", (e) => {
+      const val = e.target.value;
+      searchClearBtn.classList.toggle("hidden", val.length === 0);
+      renderParishGrid(val);
+    });
+
+    searchClearBtn.addEventListener("click", () => {
+      searchInput.value = "";
+      searchClearBtn.classList.add("hidden");
+      renderParishGrid("");
+      searchInput.focus();
+    });
+
+    backBtn.addEventListener("click", closeDetailView);
+    openAdminBtn.addEventListener("click", openAdminModal);
+    syncStatusPill.addEventListener("click", openAdminModal);
+    closeAdminBtn.addEventListener("click", closeAdminModal);
+    closeAdminFooterBtn.addEventListener("click", closeAdminModal);
+    adminModal.addEventListener("click", (e) => {
+      if (e.target === adminModal) closeAdminModal();
+    });
+
+    // URL 적용 및 테스트
+    applyUrlBtn.addEventListener("click", () => {
+      const url = sheetUrlInput.value.trim();
+      try {
+        if (url) {
+          localStorage.setItem(LOCAL_URL_KEY, url);
+        } else {
+          localStorage.removeItem(LOCAL_URL_KEY);
+        }
+      } catch (e) {}
+      loadSheetData(url, true);
+    });
+
+    // 시트 새로고침
+    refreshSheetBtn.addEventListener("click", () => {
+      const url = sheetUrlInput.value.trim() || getActiveSheetUrl();
+      loadSheetData(url, true);
+    });
+
+    // URL 초기화
+    resetUrlBtn.addEventListener("click", () => {
+      sheetUrlInput.value = "";
+      try {
+        localStorage.removeItem(LOCAL_URL_KEY);
+      } catch (e) {}
+      loadSheetData(SHEET_CSV_URL.trim(), true);
+    });
+
+    // CSV 템플릿 다운로드
+    downloadCsvBtn.addEventListener("click", downloadTemplateCSV);
+
+    // 카카오톡 공유용 텍스트 복사
+    copyKakaoBtn.addEventListener("click", () => {
+      const item = cleaningData.find(d => d.district === selectedDistrict);
+      if (!item) return;
+
+      const suppliesText = item.supplies.map(s => `• ${s}`).join("\n");
+      const stepsText = item.steps.map((s, i) => `${i + 1}. ${s}`).join("\n");
+
+      const msg = `[우리 교회 구역별 청소 안내 - ${CURRENT_QUARTER}]
+📌 담당 구역: ${item.district}구역 (${item.parish})
+📍 청소 장소: ${item.zoneName} (${item.location})
+
+🧰 물품 창고: ${item.storage}
+
+📦 필요 물품:
+${suppliesText}
+
+✨ 청소 방법:
+${stepsText}
+
+💡 청소 꿀팁: ${item.tip}
+
+함께 섬겨주시는 성도님들 감사합니다! 🙏`;
+
+      if (copyToClipboard(msg)) {
+        showToast("💬 카카오톡 공유용 텍스트가 복사되었습니다!");
+      } else {
+        showToast("복사에 실패했습니다. 다시 시도해 주세요.");
+      }
+    });
+
+    // =========================================================================
+    // 초기화
+    // =========================================================================
+    quarterBadge.textContent = `📅 ${CURRENT_QUARTER}`;
+    detailQuarterBadge.textContent = CURRENT_QUARTER;
+    loadSheetData(getActiveSheetUrl(), false);
+  </script>
+</body>
+</html>
