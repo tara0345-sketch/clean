@@ -78,6 +78,14 @@
     .celebrate-pop {
       animation: popIn 0.3s ease-out forwards;
     }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-shake {
+      animation: shakeX 0.35s ease-in-out;
+    }
   </style>
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col">
@@ -327,7 +335,7 @@
           <div class="flex items-center justify-between">
             <label for="sheet-url-input" class="text-sm font-extrabold text-navy-700">1. 구글 시트 CSV 주소 테스트 / 연동</label>
             <button id="reset-url-btn" type="button" class="text-xs text-stone-500 underline hover:text-stone-800">
-              초기화
+              기본 주소로 복원
             </button>
           </div>
           <input
@@ -354,13 +362,29 @@
             </button>
           </div>
           <p class="text-[11px] text-navy-700/80 leading-relaxed">
-            * 여기서 저장하면 현재 기기에서 즉시 테스트할 수 있습니다. 모든 성도에게 영구 적용하려면 HTML 파일 상단의 <code class="bg-white px-1 py-0.5 rounded font-mono">SHEET_CSV_URL</code>에 주소를 붙여넣어 주세요.
+            * 여기서 저장하면 현재 기기에서 즉시 테스트할 수 있습니다. 기본 주소는 코드 상단의 <code class="bg-white px-1 py-0.5 rounded font-mono">DEFAULT_SHEET_CSV_URL</code>에 영구 적용되어 있습니다.
           </p>
         </div>
 
-        <!-- 2. 구글 시트용 템플릿 다운로드 -->
+        <!-- 2. 3개월 분기 로테이션 (전체 구역 한 칸 순환) -->
+        <div class="p-4 rounded-2xl bg-warm-50 border border-warm-200 space-y-2.5">
+          <p class="text-sm font-extrabold text-warm-700">2. 3개월 분기 로테이션 (한 칸 순환)</p>
+          <p class="text-xs text-stone-600 leading-relaxed">
+            현재 20개 구역의 담당 장소를 다음 구역으로 한 칸씩 순환시킨 새 CSV 파일을 내려받습니다. 구글 시트에 그대로 붙여넣으면 3개월 로테이션이 끝납니다.
+          </p>
+          <button
+            id="download-rotated-csv-btn"
+            type="button"
+            class="w-full py-3 px-4 rounded-xl bg-warm-700 hover:bg-amber-800 text-white text-sm font-bold shadow-sm active:scale-95 transition flex items-center justify-center gap-2"
+          >
+            <span>🔄</span>
+            <span>한 칸 순환된 로테이션 CSV 다운로드</span>
+          </button>
+        </div>
+
+        <!-- 3. 구글 시트용 템플릿 다운로드 -->
         <div class="p-4 rounded-2xl bg-forest-50 border border-forest-100 space-y-2.5">
-          <p class="text-sm font-extrabold text-forest-800">2. 구글 시트용 템플릿(CSV) 다운로드</p>
+          <p class="text-sm font-extrabold text-forest-800">3. 현재 데이터 템플릿(CSV) 다운로드</p>
           <p class="text-xs text-forest-700/85 leading-relaxed">
             현재 등록된 20개 구역 데이터를 한글 깨짐 없는 CSV 파일로 내려받습니다. 구글 시트에서 <strong>[파일 → 가져오기]</strong>로 불러오면 바로 시작할 수 있습니다.
           </p>
@@ -374,15 +398,15 @@
           </button>
         </div>
 
-        <!-- 3. 초간단 연동 가이드 -->
+        <!-- 4. 초간단 연동 가이드 -->
         <div class="p-4 rounded-2xl bg-ivory border border-stone-200/80 space-y-2">
-          <p class="text-sm font-extrabold text-stone-800">3. 구글 스프레드시트 연동 방법 (1분 완성)</p>
+          <p class="text-sm font-extrabold text-stone-800">4. 구글 스프레드시트 연동 방법 (1분 완성)</p>
           <ol class="text-xs text-stone-600 space-y-1.5 list-decimal list-inside leading-relaxed">
             <li>위 버튼으로 <strong>템플릿 CSV</strong>를 다운로드합니다.</li>
             <li>구글 스프레드시트에서 새 문서를 열고 <strong>[파일 → 가져오기 → 업로드]</strong>로 CSV를 불러옵니다.</li>
             <li>상단 메뉴에서 <strong>[파일 → 공유 → 웹에 게시]</strong>를 클릭합니다.</li>
             <li>형식을 <strong>쉼표로 구분된 값(.csv)</strong>으로 선택한 뒤 <strong>[게시]</strong>를 누르고 링크를 복사합니다.</li>
-            <li>복사한 링크를 위 입력창에서 테스트하거나, 이 HTML 파일의 <code class="bg-stone-200/70 px-1 rounded">SHEET_CSV_URL</code>에 붙여넣으면 완료!</li>
+            <li>복사한 링크를 위 입력창에서 테스트하거나, 이 HTML 파일의 <code class="bg-stone-200/70 px-1 rounded">DEFAULT_SHEET_CSV_URL</code>에 붙여넣으면 완료!</li>
           </ol>
           <p class="text-[11px] text-stone-500 pt-1">
             💡 <strong>작성 팁:</strong> '필요물품'과 '청소방법' 칸은 항목을 <code class="bg-stone-200/70 px-1 rounded">/</code> 또는 <code class="bg-stone-200/70 px-1 rounded">|</code> 또는 줄바꿈(Alt+Enter)으로 구분해 적으면 자동으로 예쁘게 나뉩니다.
@@ -404,6 +428,53 @@
   </div>
 
   <!-- =====================================================================
+       관리자 비밀번호 확인 모달
+  ===================================================================== -->
+  <div id="password-modal" class="hidden fixed inset-0 z-50 bg-stone-900/55 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="password-modal-card" class="bg-white w-full max-w-xs rounded-3xl shadow-2xl overflow-hidden border border-stone-200">
+      <div class="px-5 pt-6 pb-4 text-center">
+        <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-forest-50 text-forest-700 flex items-center justify-center text-2xl">
+          🔒
+        </div>
+        <h2 class="text-lg font-extrabold text-stone-900">관리자 비밀번호</h2>
+        <p class="text-xs text-stone-500 mt-1">시트 연동 및 관리는 관리자만 접근할 수 있습니다.</p>
+
+        <div class="mt-4">
+          <input
+            id="admin-password-input"
+            type="password"
+            inputmode="numeric"
+            maxlength="4"
+            autocomplete="off"
+            placeholder="비밀번호 4자리"
+            class="w-full text-center tracking-[0.5em] text-xl font-extrabold py-3 px-4 rounded-2xl bg-ivory border border-stone-300 text-stone-900 placeholder:tracking-normal placeholder:text-sm placeholder:font-medium placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-forest-600 focus:border-forest-600 transition"
+          />
+          <p id="password-error-msg" class="hidden text-xs font-bold text-red-600 mt-2">
+            비밀번호가 올바르지 않습니다.
+          </p>
+        </div>
+      </div>
+
+      <div class="px-5 pb-5 flex gap-2">
+        <button
+          id="cancel-password-btn"
+          type="button"
+          class="flex-1 py-3 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-sm font-bold active:scale-95 transition"
+        >
+          취소
+        </button>
+        <button
+          id="confirm-password-btn"
+          type="button"
+          class="flex-1 py-3 rounded-xl bg-forest-700 hover:bg-forest-800 text-white text-sm font-bold shadow-sm active:scale-95 transition"
+        >
+          확인
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
        토스트 알림 (alert 대체)
   ===================================================================== -->
   <div
@@ -419,12 +490,11 @@
   <script>
     /**
      * =========================================================================
-     * ★ [관리자 설정] 구글 스프레드시트 '웹에 게시(CSV)' 주소 ★
-     * 아래 큰따옴표 안에 구글 시트 CSV 링크를 붙여넣으면 모든 성도에게 즉시 적용됩니다.
-     * 비워두면 아래의 기본 20개 구역 데이터로 자동 동작합니다.
+     * ★ [관리자 설정] 비밀번호 및 구글 스프레드시트 '웹에 게시(CSV)' 기본 주소 ★
      * =========================================================================
      */
-    const SHEET_CSV_URL = ""; // 여기에 구글 스프레드시트 '웹에 게시(CSV)' 주소를 붙여넣으세요.
+    const ADMIN_PASSWORD = "0202";
+    const DEFAULT_SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTW5cu5V8m7OyFuAxJwmAKG51D2RZ-ji6fd_p0G9sytD3TYFk7KLmdv9Zx2LUnYd-IPAfMyEirro9us/pub?gid=1604725177&single=true&output=csv";
 
     /**
      * 현재 분기 표시 텍스트 (원하는 대로 수정 가능)
@@ -737,7 +807,16 @@
     const refreshSheetBtn = document.getElementById("refresh-sheet-btn");
     const resetUrlBtn = document.getElementById("reset-url-btn");
     const downloadCsvBtn = document.getElementById("download-csv-btn");
+    const downloadRotatedCsvBtn = document.getElementById("download-rotated-csv-btn");
     const toastEl = document.getElementById("toast");
+
+    // 비밀번호 모달 DOM
+    const passwordModal = document.getElementById("password-modal");
+    const passwordModalCard = document.getElementById("password-modal-card");
+    const adminPasswordInput = document.getElementById("admin-password-input");
+    const passwordErrorMsg = document.getElementById("password-error-msg");
+    const cancelPasswordBtn = document.getElementById("cancel-password-btn");
+    const confirmPasswordBtn = document.getElementById("confirm-password-btn");
 
     // =========================================================================
     // 유틸리티: 토스트, 클립보드, RFC-4180 CSV 파서
@@ -774,104 +853,102 @@
     }
 
     /**
-     * RFC-4180 표준 준수 CSV 파서
-     * - 따옴표(")로 감싸진 필드, 셀 내부 쉼표(,), 셀 내부 줄바꿈(\n), 이스케이프 따옴표("") 완벽 지원
-     */
-    function parseCSV(csvText) {
-      const text = csvText.replace(/^\uFEFF/, ""); // UTF-8 BOM 제거
-      const rows = [];
-      let currentRow = [];
-      let currentField = "";
-      let inQuotes = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i];
-        const next = text[i + 1];
-
-        if (inQuotes) {
-          if (ch === '"' && next === '"') {
-            currentField += '"';
-            i++; // 이스케이프된 따옴표 건너뜀
-          } else if (ch === '"') {
-            inQuotes = false;
-          } else {
-            currentField += ch;
-          }
-        } else {
-          if (ch === '"') {
-            inQuotes = true;
-          } else if (ch === ",") {
-            currentRow.push(currentField.trim());
-            currentField = "";
-          } else if (ch === "\r" && next === "\n") {
-            currentRow.push(currentField.trim());
-            rows.push(currentRow);
-            currentRow = [];
-            currentField = "";
-            i++;
-          } else if (ch === "\n" || ch === "\r") {
-            currentRow.push(currentField.trim());
-            rows.push(currentRow);
-            currentRow = [];
-            currentField = "";
-          } else {
-            currentField += ch;
-          }
-        }
-      }
-
-      // 마지막 필드/행 처리
-      if (currentField.length > 0 || currentRow.length > 0) {
-        currentRow.push(currentField.trim());
-        rows.push(currentRow);
-      }
-
-      return rows.filter(row => row.some(cell => cell !== ""));
-    }
-
-    /**
-     * '필요물품' 및 '청소방법' 셀 텍스트를 줄바꿈(\n), '/', '|' 기준으로 자동 분리
-     */
-    function splitCellItems(rawText) {
-      if (!rawText) return [];
-      return rawText
-        .split(/\r?\n|\s*\/\s*|\s*\|\s*/)
-        .map(item => item.trim())
-        .filter(item => item.length > 0);
-    }
-
-    /**
-     * 동기화 상태 배지 업데이트
-     */
-    function updateSyncBadge(mode, label) {
-      syncStatusText.textContent = label;
-      syncStatusPill.className =
-        "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border transition";
-
-      if (mode === "synced") {
-        syncStatusPill.classList.add("bg-forest-50", "text-forest-700", "border-forest-100");
-        syncStatusDot.className = "w-2 h-2 rounded-full bg-emerald-500 animate-pulse";
-      } else if (mode === "loading") {
-        syncStatusPill.classList.add("bg-navy-50", "text-navy-700", "border-navy-100");
-        syncStatusDot.className = "w-2 h-2 rounded-full bg-blue-500 animate-ping";
-      } else if (mode === "error") {
-        syncStatusPill.classList.add("bg-amber-50", "text-amber-800", "border-amber-200");
-        syncStatusDot.className = "w-2 h-2 rounded-full bg-amber-500";
-      } else {
-        syncStatusPill.classList.add("bg-stone-100", "text-stone-600", "border-stone-200");
-        syncStatusDot.className = "w-2 h-2 rounded-full bg-stone-400";
-      }
-    }
-
-    /**
-     * 현재 활성화된 시트 URL 반환 (로컬 테스트 URL 우선, 없으면 코드 상수 SHEET_CSV_URL)
+     * 현재 활성화된 시트 URL 반환 (로컬 테스트 URL 우선, 없으면 코드 상수 DEFAULT_SHEET_CSV_URL)
      */
     function getActiveSheetUrl() {
       try {
         const saved = localStorage.getItem(LOCAL_URL_KEY);
         if (saved && saved.trim()) return saved.trim();
       } catch (e) {}
-      return (SHEET_CSV_URL || "").trim();
+      return (DEFAULT_SHEET_CSV_URL || "").trim();
+    }
+
+    /**
+     * RFC-4180 호환 CSV 파서 (따옴표 안의 쉼표 및 줄바꿈 안전 처리)
+     */
+    function parseCSV(text) {
+      const cleaned = (text || "").replace(/^\uFEFF/, "");
+      const rows = [];
+      let row = [];
+      let cell = "";
+      let inQuotes = false;
+
+      for (let i = 0; i < cleaned.length; i++) {
+        const ch = cleaned[i];
+        const next = cleaned[i + 1];
+
+        if (inQuotes) {
+          if (ch === '"' && next === '"') {
+            cell += '"';
+            i++;
+          } else if (ch === '"') {
+            inQuotes = false;
+          } else {
+            cell += ch;
+          }
+        } else {
+          if (ch === '"') {
+            inQuotes = true;
+          } else if (ch === ",") {
+            row.push(cell);
+            cell = "";
+          } else if (ch === "\r" && next === "\n") {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = "";
+            i++;
+          } else if (ch === "\n" || ch === "\r") {
+            row.push(cell);
+            rows.push(row);
+            row = [];
+            cell = "";
+          } else {
+            cell += ch;
+          }
+        }
+      }
+
+      if (cell.length > 0 || row.length > 0) {
+        row.push(cell);
+        rows.push(row);
+      }
+
+      return rows.filter(r => r.some(c => c.trim() !== ""));
+    }
+
+    /**
+     * 시트 셀 문자열을 '/', '|', 줄바꿈 기준으로 배열로 분리
+     */
+    function splitCellItems(cellText) {
+      if (!cellText) return [];
+      return String(cellText)
+        .split(/\r?\n|\s*[\/|]\s*/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    /**
+     * 상단 시트 연동 상태 배지 업데이트
+     */
+    function updateSyncBadge(status, text) {
+      syncStatusText.textContent = text;
+      syncStatusPill.className = "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border transition";
+      syncStatusDot.className = "w-2 h-2 rounded-full";
+
+      if (status === "synced") {
+        syncStatusPill.classList.add("bg-forest-50", "text-forest-700", "border-forest-100", "hover:bg-forest-100");
+        syncStatusDot.classList.add("bg-emerald-500");
+      } else if (status === "loading") {
+        syncStatusPill.classList.add("bg-navy-50", "text-navy-700", "border-navy-100");
+        syncStatusDot.classList.add("bg-navy-600", "animate-pulse");
+      } else if (status === "error") {
+        syncStatusPill.classList.add("bg-warm-50", "text-warm-700", "border-warm-200", "hover:bg-warm-100");
+        syncStatusDot.classList.add("bg-amber-500");
+      } else {
+        syncStatusPill.classList.add("bg-stone-100", "text-stone-600", "border-stone-200", "hover:bg-stone-200/70");
+        syncStatusDot.classList.add("bg-stone-400");
+      }
     }
 
     /**
@@ -934,9 +1011,9 @@
     }
 
     /**
-     * 현재 20개 구역 데이터를 UTF-8 BOM CSV 파일로 다운로드
+     * 데이터를 UTF-8 BOM CSV 파일로 다운로드 (로테이션 순환 옵션 지원)
      */
-    function downloadTemplateCSV() {
+    function downloadTemplateCSV(rotate = false) {
       const headers = ["구역", "교구", "장소명", "위치", "창고위치", "필요물품", "청소방법", "청소꿀팁"];
       const escapeCell = (val) => {
         const str = String(val ?? "");
@@ -946,17 +1023,20 @@
         return str;
       };
 
+      const total = cleaningData.length;
       const lines = [headers.map(escapeCell).join(",")];
-      cleaningData.forEach(item => {
+      cleaningData.forEach((item, idx) => {
+        // 로테이션 옵션이 켜져 있으면 이전 구역의 담당 장소를 현재 구역으로 한 칸씩 순환 배정
+        const source = rotate ? cleaningData[(idx - 1 + total) % total] : item;
         const row = [
           item.district,
           item.parish,
-          item.zoneName,
-          item.location,
-          item.storage,
-          item.supplies.join(" / "),
-          item.steps.join(" / "),
-          item.tip
+          source.zoneName,
+          source.location,
+          source.storage,
+          source.supplies.join(" / "),
+          source.steps.join(" / "),
+          source.tip
         ];
         lines.push(row.map(escapeCell).join(","));
       });
@@ -966,12 +1046,18 @@
       const blobUrl = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = blobUrl;
-      link.download = "우리교회_구역별_청소안내_템플릿.csv";
+      link.download = rotate
+        ? "우리교회_다음분기_로테이션_청소안내.csv"
+        : "우리교회_구역별_청소안내_템플릿.csv";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
       URL.revokeObjectURL(blobUrl);
-      showToast("📥 구글 시트용 템플릿(CSV)이 다운로드되었습니다!");
+      showToast(
+        rotate
+          ? "🔄 한 칸 순환된 로테이션 CSV가 다운로드되었습니다!"
+          : "📥 구글 시트용 템플릿(CSV)이 다운로드되었습니다!"
+      );
     }
 
     // =========================================================================
@@ -1147,8 +1233,36 @@
     }
 
     // =========================================================================
-    // 관리자 모달 제어
+    // 관리자 비밀번호 모달 및 관리자 모달 제어
     // =========================================================================
+    function openPasswordModal() {
+      adminPasswordInput.value = "";
+      passwordErrorMsg.classList.add("hidden");
+      passwordModal.classList.remove("hidden");
+      document.body.style.overflow = "hidden";
+      setTimeout(() => adminPasswordInput.focus(), 50);
+    }
+
+    function closePasswordModal() {
+      passwordModal.classList.add("hidden");
+      document.body.style.overflow = "";
+    }
+
+    function verifyAdminPassword() {
+      const entered = adminPasswordInput.value.trim();
+      if (entered === ADMIN_PASSWORD) {
+        closePasswordModal();
+        openAdminModal();
+      } else {
+        passwordErrorMsg.classList.remove("hidden");
+        passwordModalCard.classList.remove("animate-shake");
+        void passwordModalCard.offsetWidth;
+        passwordModalCard.classList.add("animate-shake");
+        adminPasswordInput.value = "";
+        adminPasswordInput.focus();
+      }
+    }
+
     function openAdminModal() {
       sheetUrlInput.value = getActiveSheetUrl();
       adminModal.classList.remove("hidden");
@@ -1177,8 +1291,20 @@
     });
 
     backBtn.addEventListener("click", closeDetailView);
-    openAdminBtn.addEventListener("click", openAdminModal);
-    syncStatusPill.addEventListener("click", openAdminModal);
+    openAdminBtn.addEventListener("click", openPasswordModal);
+    syncStatusPill.addEventListener("click", openPasswordModal);
+    cancelPasswordBtn.addEventListener("click", closePasswordModal);
+    confirmPasswordBtn.addEventListener("click", verifyAdminPassword);
+    adminPasswordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        verifyAdminPassword();
+      }
+    });
+    passwordModal.addEventListener("click", (e) => {
+      if (e.target === passwordModal) closePasswordModal();
+    });
+
     closeAdminBtn.addEventListener("click", closeAdminModal);
     closeAdminFooterBtn.addEventListener("click", closeAdminModal);
     adminModal.addEventListener("click", (e) => {
@@ -1203,18 +1329,18 @@
       const url = sheetUrlInput.value.trim() || getActiveSheetUrl();
       loadSheetData(url, true);
     });
-
-    // URL 초기화
+    // URL 초기화 (기본 영구 주소로 복원)
     resetUrlBtn.addEventListener("click", () => {
-      sheetUrlInput.value = "";
       try {
         localStorage.removeItem(LOCAL_URL_KEY);
       } catch (e) {}
-      loadSheetData(SHEET_CSV_URL.trim(), true);
+      sheetUrlInput.value = DEFAULT_SHEET_CSV_URL.trim();
+      loadSheetData(DEFAULT_SHEET_CSV_URL.trim(), true);
     });
 
-    // CSV 템플릿 다운로드
-    downloadCsvBtn.addEventListener("click", downloadTemplateCSV);
+    // CSV 템플릿 다운로드 및 로테이션 CSV 다운로드
+    downloadCsvBtn.addEventListener("click", () => downloadTemplateCSV(false));
+    downloadRotatedCsvBtn.addEventListener("click", () => downloadTemplateCSV(true));
 
     // 카카오톡 공유용 텍스트 복사
     copyKakaoBtn.addEventListener("click", () => {
@@ -1238,7 +1364,7 @@ ${stepsText}
 
 💡 청소 꿀팁: ${item.tip}
 
-함께 섬겨주시는 성도님들 감사합니다! 🙏`;
+함께 봉사해주시는 형제자매님들 감사합니다! 🙏`;
 
       if (copyToClipboard(msg)) {
         showToast("💬 카카오톡 공유용 텍스트가 복사되었습니다!");
